@@ -13,21 +13,22 @@ typedef struct BaseNode BaseNode;
 
 struct BaseNode
 {
-    void (*apply)(BaseNode *self,
+    void (*_apply)(BaseNode *self,
                   const float *grad_outputs,
                   float **grad_inputs);
+    void (*_destroy)(BaseNode *self);
 };
 
 typedef struct
 {
-    BaseNode **grad_node;   
+    BaseNode *grad_node;   
     int output_nr;
 } Edge;
 
 typedef struct
 {
     BaseNode basenode;
-    Edge *next_edge;
+    Edge **_edge;
     int n_edge;
     Tensor **saved;
     int n_saved;
@@ -42,7 +43,7 @@ typedef struct
 GradNode *_create_gradnode(void (*apply)(BaseNode *self,
                                          const float *grad_outputs,
                                          float **grad_inputs),
-                           Edge *edges, int n_edge,
+                           Edge **edges, int n_edge,
                            Tensor **saved, int n_saved);
 
 AccumulateGrad *_create_accumulate(void (*apply)(BaseNode *self,

@@ -1,5 +1,7 @@
-#include "Include/flowmatrix/core/tensor.h"
+#include "flowmatrix/core/tensor.h"
+#include "flowmatrix/core/dtype_ops.h"
 #include <stdlib.h>
+#include <string.h>
 
 static int _count_nums(const int *shape, int ndim)
 {
@@ -7,21 +9,78 @@ static int _count_nums(const int *shape, int ndim)
     for (int i = 0; i < ndim; i++) n *= shape[i];
     return n;
 }
-Tensor *_create_tensor(void *data, int *shape, Dtype dtype, int ndim)
+
+Tensor *_init_tensor_space(int *shape, Dtype dtype, int ndim)
 {
+    if (!shape || ndim <= 0) return NULL;
+
     Tensor *t = malloc(sizeof(Tensor));
-    t->data = data;       
-    t->shape = shape;
+    if (!t) return NULL;
+
+    t->shape = malloc(sizeof(int) * ndim);
+    if (!t->shape) { free(t); return NULL; }
+
+    for (int i = 0; i < ndim; i++) t->shape[i] = shape[i];
+
     t->dtype = dtype;
-    t->ndim = ndim;
-    t->nums = _count_nums(shape, ndim);   
+    t->ndim  = ndim;
+    t->nums  = _count_nums(shape, ndim);
+
+    t->data = malloc((size_t)t->nums * dtype_ops[dtype].size);
+    if (!t->data) {
+        free(t->shape);
+        free(t);
+        return NULL;
+    }
+
     t->autograd_meta = NULL;
     return t;
 }
 
-
-void _destory_tensor(Tensor *Tensor)
+Tensor *_create_tensor(int *shape, Dtype dtype, int ndim, const void *src)
 {
-    free(Tensor);
+    if (!src) return NULL;
 
+    Tensor *t = _init_tensor_space(shape, dtype, ndim);
+    if (!t) return NULL;
+
+    memcpy(t->data, src, (size_t)t->nums * dtype_ops[dtype].size);
+    return t;
 }
+float _getitem(Tensor *t,const int *coord)
+{
+    if (!t || !coord) return 0.0f;
+    int index = 0;
+    int stride = 1;
+    for (int d = t->ndim - 1; d >= 0; d--) {
+        index += coord[d] * stride;
+        stride *= t->shape[d];
+    }
+    if (index < 0 || index >= t->nums) return 0.0f;
+
+    return dtype_ops[t->dtype].get(t, index);
+}
+void _setitem(Tensor *t,const int *coord,float data)
+{
+    if (!t || !coord) return;
+    int index = 0;
+    int stride = 1;
+    for (int d = t->ndim - 1; d >= 0; d--) {
+        index += coord[d] * stride;
+        stride *= t->shape[d];
+    }
+    if (index < 0 || index >= t->nums) return;
+
+    dtype_ops[t->dtype].set(t, index, data);
+}
+
+
+void _destory_tensor(Tensor *tensor)
+{
+    if (!tensor) return;
+    free(tensor->data);
+    free(tensor->shape);
+    free(tensor->autograd_meta);
+    free(tensor);
+}
+
