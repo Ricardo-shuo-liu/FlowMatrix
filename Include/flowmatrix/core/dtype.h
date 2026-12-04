@@ -4,13 +4,13 @@
 
 #ifndef CORE_DTYPE_H
 #define CORE_DTYPE_H
-
+#include <stddef.h>
 typedef enum {
-    FM_FLOAT32 = 0,
-    FM_FLOAT64,
-    FM_INT32,
-    FM_INT64,
+    FLOAT32 = 0,
+    FLOAT64,
+    INT32,
+    INT64,
 } Dtype;
 
-short int _dtype_size(Dtype t);
+size_t _dtype_size(Dtype t);
 #endif

@@ -1,0 +1,80 @@
+#include "flowmatrix/autograd/function.h"
+#include <stdlib.h>
+
+
+static void _grad_destroy(BaseNode *self)
+{
+    GradNode *node = (GradNode *)self;
+    for(int i = 0; i < node->n_edge;i++)
+        _destory_edge(node->_edge[i]);
+    free(node->_edge);
+    if(node->saved!=NULL)  free(node->saved);
+    free(node);
+}
+
+static void _acc_destroy(BaseNode *self)
+{
+    AccumulateGrad *node = (AccumulateGrad *)self;
+    free(node);
+}
+
+GradNode *_create_gradnode(void (*apply)(BaseNode *self,
+                          const float *grad_outputs,
+                          float **grad_inputs),
+                          Edge **edges, int n_edge,
+                          Tensor **saved, int n_saved)
+{
+    if (n_edge < 1 || n_saved < 0 || edges == NULL)
+        return NULL;
+
+    GradNode *Node = (GradNode *)malloc(sizeof(GradNode));
+    if (Node == NULL) return NULL;
+
+    Node->basenode._apply = apply;
+    Node->basenode._destroy = _grad_destroy;
+    Node->n_edge = n_edge;
+    Node->n_saved = n_saved;
+    Node->_edge = edges;
+    Node->saved = saved;
+    return Node;
+}
+
+AccumulateGrad *_create_accumulate(void (*apply)(BaseNode *self,
+                                                 const float *grad_outputs,
+                                                 float **grad_inputs),
+                                   Tensor *target)
+{
+    AccumulateGrad *Node = (AccumulateGrad*)malloc(sizeof(AccumulateGrad));
+    if (Node== NULL) return NULL;
+    Node->basenode._apply = apply;
+    Node->basenode._destroy = _acc_destroy;
+    Node->target = target;
+
+    return Node;
+}
+
+void _destory_node(BaseNode *node)
+{
+    if(node==NULL) return;
+    node->_destroy(node);
+}
+
+Edge *_create_edge(BaseNode *grad_node, int output_nr)
+{
+    if (output_nr < 0)
+        return NULL;
+
+    Edge *edge = (Edge *)malloc(sizeof(Edge));
+    if (edge == NULL) return NULL;
+
+    edge->output_nr = output_nr;
+    edge->grad_node = grad_node;
+    return edge;
+}
+
+
+void _destory_edge(Edge *e)
+{
+    if(e==NULL) return;
+    free(e);
+}
