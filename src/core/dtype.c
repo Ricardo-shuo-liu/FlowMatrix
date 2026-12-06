@@ -17,3 +17,15 @@ size_t _dtype_size(Dtype t)
         return 0;
     }
 }
+
+Dtype _format_Dtype(const char *s)
+{
+    if (s == NULL) return FLOAT32;
+
+    if (strcmp(s, "float32") == 0) return FLOAT32;
+    if (strcmp(s, "float64") == 0) return FLOAT64;
+    if (strcmp(s, "int32")  == 0) return INT32;
+    if (strcmp(s, "int64")  == 0) return INT64;
+
+    return FLOAT32;   
+}

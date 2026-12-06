@@ -10,7 +10,7 @@ static int _count_nums(const int *shape, int ndim)
     return n;
 }
 
-Tensor *_init_tensor_space(int *shape, Dtype dtype, int ndim)
+Tensor *_new_tensor(int *shape, Dtype dtype, int ndim)
 {
     if (!shape || ndim <= 0) return NULL;
 
@@ -37,16 +37,6 @@ Tensor *_init_tensor_space(int *shape, Dtype dtype, int ndim)
     return t;
 }
 
-Tensor *_create_tensor(int *shape, Dtype dtype, int ndim, const void *src)
-{
-    if (!src) return NULL;
-
-    Tensor *t = _init_tensor_space(shape, dtype, ndim);
-    if (!t) return NULL;
-
-    memcpy(t->data, src, (size_t)t->nums * dtype_ops[dtype].size);
-    return t;
-}
 float _getitem(Tensor *t,const int *coord)
 {
     if (!t || !coord) return 0.0f;

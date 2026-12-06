@@ -13,4 +13,5 @@ typedef enum {
 } Dtype;
 
 size_t _dtype_size(Dtype t);
+Dtype _format_Dtype(char *);
 #endif
