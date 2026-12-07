@@ -78,3 +78,15 @@ void _destory_edge(Edge *e)
     if(e==NULL) return;
     free(e);
 }
+
+void _destroy_AutogradMeta(void *meta)
+{
+    if (meta == NULL) return;
+    AutogradMeta *m = (AutogradMeta *)meta; 
+
+    if (m->grad_node != NULL) {
+        _destory_node(m->grad_node); 
+    }
+    free(m->grad);                         
+    free(m);                               
+}

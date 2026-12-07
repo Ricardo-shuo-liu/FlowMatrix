@@ -1,5 +1,6 @@
 #include "flowmatrix/core/tensor.h"
 #include "flowmatrix/core/dtype_ops.h"
+#include "flowmatrix/autograd/autograd_meta.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -70,7 +71,21 @@ void _destory_tensor(Tensor *tensor)
     if (!tensor) return;
     free(tensor->data);
     free(tensor->shape);
-    free(tensor->autograd_meta);
     free(tensor);
 }
 
+Dtype _choose_dtype(Tensor*tensorA,Tensor*tensorB)
+{
+    if(tensorA->dtype==FLOAT64 || tensorB->dtype==FLOAT64)
+        return FLOAT64;
+    if(tensorA->dtype==FLOAT32 || tensorB->dtype==FLOAT32)
+        return FLOAT32;
+    if(tensorA->dtype==INT64 || tensorB->dtype==INT64)
+        return INT64;
+    return INT32;    
+}
+
+int _choose_request_grad(Tensor*tensorA,Tensor*tensorB)
+{
+    
+}

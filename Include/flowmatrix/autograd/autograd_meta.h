@@ -4,10 +4,10 @@
  */
 #ifndef AUTOGRAD_META_H
 #define AUTOGRAD_META_H
-
+#include "flowmatrix/core/tensor.h"
+#include <stdlib.h>
 
 typedef struct BaseNode BaseNode;   
-
 typedef struct
 {
     float     *grad;         
@@ -16,6 +16,8 @@ typedef struct
     int  requires_grad;
 
 } AutogradMeta;
+
+void _new_AutogradMeta(Tensor *,BaseNode *,int,int);
 
 #endif
 

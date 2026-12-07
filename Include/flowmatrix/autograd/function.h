@@ -6,7 +6,6 @@
 #ifndef AUTOGRAD_FUNCTION_H
 #define AUTOGRAD_FUNCTION_H
 
-#include "flowmatrix/core/tensor.h"
 #include "flowmatrix/autograd/autograd_meta.h"
 
 typedef struct BaseNode BaseNode;
@@ -52,7 +51,7 @@ AccumulateGrad *_create_accumulate(void (*apply)(BaseNode *self,
                                    Tensor *target);
 
 void _destory_node(BaseNode *node);
-
+void _destory_AutoGradMeta(AutogradMeta*);
 Edge *_create_edge(BaseNode *grad_node, int output_nr);
 void  _destory_edge(Edge *e);
 

@@ -7,8 +7,9 @@
 
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
-#include "flowmatrix/core/tensor.h"
+#include "flowmatrix/autograd/function.h"
 #include "flowmatrix/core/dtype_ops.h"
+#include "flowmatrix/autograd/_apply.h"
 typedef struct {
     PyObject_HEAD
     Tensor *t;
@@ -99,10 +100,12 @@ static PyObject* _new_cTensor(PyTypeObject *type,PyObject *args,
     if(self == NULL) return NULL;
     PyObject *data;
     const char *dtype = "float32";
-    static const char *kwlist[] = {"data", "dtype", NULL};
-    if (!PyArg_ParseTupleAndKeywords(args, kwds, "O|s",
+    int requires_grad = 0;
+    static const char *kwlist[] = {"data", "dtype","requires_grad", NULL};
+    if (!PyArg_ParseTupleAndKeywords(args, kwds, "O|si",
                                      (char **)kwlist,
-                                     &data, &dtype)) {
+                                     &data, &dtype, &requires_grad))
+    {
         Py_DECREF(self);
         return NULL;
     }
@@ -124,6 +127,17 @@ static PyObject* _new_cTensor(PyTypeObject *type,PyObject *args,
         return NULL;
     }
     free(shape);
+    if (requires_grad)
+    {
+        AccumulateGrad *leaf = _create_accumulate(_accum_apply,self->t);
+        if (leaf == NULL) 
+        {
+            PyErr_SetString(PyExc_MemoryError, "accumulate node alloc failed");
+            Py_DECREF(self);
+            return NULL;
+        }
+        _new_AutogradMeta(self->t,(BaseNode *)leaf, 0, 1);
+    }
     return (PyObject *)self;
 }
 
@@ -177,11 +191,13 @@ static int _init_cTensor(PyObject *self, PyObject *args, PyObject *kwds)
 
     PyObject *data;
     const char *dtype = "float32";
-    static const char *kwlist[] = {"data", "dtype", NULL};
+    int requires_grad = 0;
+    static const char *kwlist[] = {"data", "dtype", "requires_grad", NULL};
 
-    if (!PyArg_ParseTupleAndKeywords(args, kwds, "O|s",
+    if (!PyArg_ParseTupleAndKeywords(args, kwds, "O|si",
                                      (char **)kwlist,
-                                     &data, &dtype)) {
+                                     &data, &dtype, &requires_grad))
+    {
         return -1;
     }
 
@@ -196,11 +212,16 @@ static int _init_cTensor(PyObject *self, PyObject *args, PyObject *kwds)
 // __destory__
 static void _dealloc_cTensor(_cTensor *self)
 {
-    if (self->t != NULL) {
+    if (self->t != NULL)
+    {
+        if (self->t->autograd_meta != NULL) 
+        {
+            _destroy_AutogradMeta(self->t->autograd_meta);
+            self->t->autograd_meta = NULL;
+        }
         _destory_tensor(self->t);
         self->t = NULL;
     }
-
     Py_TYPE(self)->tp_free((PyObject *)self);
 }
 
