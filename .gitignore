@@ -1,0 +1,6 @@
+python/flowmatrix/_cBasic.cpython-310-x86_64-linux-gnu.so
+*.egg-info/
+__pycache__/
+.cache
+.pytest_cache/
+.vscode/

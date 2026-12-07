@@ -5,3 +5,7 @@
 ---
 
 - [c设计](c/index.md):C层次设计索引
+
+- [绑定Python](binding/index.md):C 绑定 Python 如何实现
+
+- [Python]()

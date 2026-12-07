@@ -1,7 +1,14 @@
+/**
+ * 
+ * The `_cTensor` base class defined in this file is used for binding 
+ * to the Python layer.
+ */
+
+
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
-#include "Include/flowmatrix/core/tensor.h"
-
+#include "flowmatrix/core/tensor.h"
+#include "flowmatrix/core/dtype_ops.h"
 typedef struct {
     PyObject_HEAD
     Tensor *t;
@@ -101,7 +108,7 @@ static PyObject* _new_cTensor(PyTypeObject *type,PyObject *args,
     }
     int *shape = NULL;
     Dtype _dtype = _format_Dtype(dtype);
-
+    
     int ndim = _compute_sizes(data, &shape);
     if (ndim < 0)
     {
@@ -109,12 +116,14 @@ static PyObject* _new_cTensor(PyTypeObject *type,PyObject *args,
         return NULL;
     }
     self->t = _new_tensor(shape, _dtype, ndim);
-
-    if (self->t == NULL) {
+    if (self->t == NULL) 
+    {
         PyErr_SetString(PyExc_MemoryError, "failed to allocate tensor");
         Py_DECREF(self);
+        free(shape);
         return NULL;
     }
+    free(shape);
     return (PyObject *)self;
 }
 
@@ -196,3 +205,225 @@ static void _dealloc_cTensor(_cTensor *self)
 }
 
 // __getitem__
+
+static PyObject *_getitem_cTensor(PyObject *self, PyObject *key)
+{
+    _cTensor *cself = (_cTensor *)self;
+    Tensor *t = cself->t;
+    int ndim = t->ndim;
+
+    int *coord = (int *)malloc(sizeof(int) * (size_t)ndim);
+    if (coord == NULL) {
+        return PyErr_NoMemory();
+    }
+
+    if (PyLong_Check(key)) {
+        if (ndim != 1) {
+            PyErr_Format(PyExc_IndexError,
+                         "tensor has %d dims, need a tuple index", ndim);
+            free(coord);
+            return NULL;
+        }
+        coord[0] = (int)PyLong_AsLong(key);
+        if (PyErr_Occurred()) {
+            free(coord);
+            return NULL;
+        }
+    }
+    else if (PyTuple_Check(key))
+    {
+        Py_ssize_t n = PyTuple_Size(key);
+        if (n != ndim)
+        {
+            PyErr_Format(PyExc_IndexError,
+                         "getitem expects %d indices, got %zd", ndim, n);
+            free(coord);
+            return NULL;
+        }
+        for (Py_ssize_t i = 0; i < n; i++) 
+        {
+            PyObject *item = PyTuple_GetItem(key, i);
+            if (!PyLong_Check(item))
+            {
+                PyErr_SetString(PyExc_IndexError, "index must be int");
+                free(coord);
+                return NULL;
+            }
+            coord[i] = (int)PyLong_AsLong(item);
+            if (PyErr_Occurred())
+            {
+                free(coord);
+                return NULL;
+            }
+        }
+    }
+    else {
+        PyErr_SetString(PyExc_IndexError, "index must be int or tuple of ints");
+        free(coord);
+        return NULL;
+    }
+
+    for (int i = 0; i < ndim; i++)
+    {
+        if (coord[i] < 0 || coord[i] >= t->shape[i]) 
+        {
+            PyErr_Format(PyExc_IndexError,
+                         "index %d out of range for dim %d (size %d)",
+                         coord[i], i, t->shape[i]);
+            free(coord);
+            return NULL;
+        }
+    }
+
+    float v = _getitem(t, coord);
+    free(coord);
+    return PyFloat_FromDouble((double)v);
+}
+
+// __setitem__
+static int _setitem_cTensor(PyObject *self, PyObject *key, PyObject *value)
+{
+    _cTensor *cself = (_cTensor *)self;
+    Tensor *t = cself->t;
+    int ndim = t->ndim;
+
+    if (value == NULL) 
+    {
+        PyErr_SetString(PyExc_TypeError, "deleting tensor element is not supported");
+        return -1;
+    }
+
+    int *coord = (int *)malloc(sizeof(int) * (size_t)ndim);
+    if (coord == NULL) 
+    {
+        PyErr_NoMemory();
+        return -1;
+    }
+
+    if (PyLong_Check(key)) 
+    {
+        if (ndim != 1) 
+        {
+            PyErr_Format(PyExc_IndexError,
+                         "tensor has %d dims, need a tuple index", ndim);
+            free(coord);
+            return -1;
+        }
+        coord[0] = (int)PyLong_AsLong(key);
+        if (PyErr_Occurred()) 
+        {
+            free(coord);
+            return -1;
+        }
+    }
+    else if (PyTuple_Check(key)) 
+    {
+        Py_ssize_t n = PyTuple_Size(key);
+        if (n != ndim) 
+        {
+            PyErr_Format(PyExc_IndexError,
+                         "setitem expects %d indices, got %zd", ndim, n);
+            free(coord);
+            return -1;
+        }
+        for (Py_ssize_t i = 0; i < n; i++) 
+        {
+            PyObject *item = PyTuple_GetItem(key, i);
+            if (!PyLong_Check(item)) 
+            {
+                PyErr_SetString(PyExc_IndexError, "index must be int");
+                free(coord);
+                return -1;
+            }
+            coord[i] = (int)PyLong_AsLong(item);
+            if (PyErr_Occurred()) 
+            {
+                free(coord);
+                return -1;
+            }
+        }
+    }
+    else {
+        PyErr_SetString(PyExc_IndexError, "index must be int or tuple of ints");
+        free(coord);
+        return -1;
+    }
+
+  
+    for (int i = 0; i < ndim; i++) 
+    {
+        if (coord[i] < 0 || coord[i] >= t->shape[i]) 
+        {
+            PyErr_Format(PyExc_IndexError,
+                         "index %d out of range for dim %d (size %d)",
+                         coord[i], i, t->shape[i]);
+            free(coord);
+            return -1;
+        }
+    }
+
+
+    double v = PyFloat_AsDouble(value);
+    if (v == -1.0 && PyErr_Occurred()) 
+    {
+        free(coord);
+        return -1;
+    }
+
+    _setitem(t, coord, (float)v);
+    free(coord);
+    return 0;
+}
+
+// Mapping
+static PyMappingMethods _cTensor_Mapping = 
+{
+    .mp_subscript     = _getitem_cTensor,
+    .mp_ass_subscript = _setitem_cTensor,
+};
+
+// Type
+
+static PyTypeObject _cTensorType = 
+{
+    PyVarObject_HEAD_INIT(NULL, 0)
+    .tp_name       = "flowmatrix._cBasic._cTensor",
+    .tp_basicsize  = sizeof(_cTensor),
+    .tp_flags      = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE,
+    .tp_doc        = "_cTensor",
+    .tp_new        = _new_cTensor,
+    .tp_init       = _init_cTensor,
+    .tp_dealloc    = (destructor)_dealloc_cTensor,
+    .tp_as_mapping = &_cTensor_Mapping,
+};
+
+// Module
+static PyModuleDef _cBasic = {
+    PyModuleDef_HEAD_INIT,
+    .m_name    = "_cBasic",
+    .m_doc     = "flowmatrix C extension",
+    .m_size    = -1,
+};
+
+
+PyMODINIT_FUNC PyInit__cBasic(void)
+{
+    PyObject *m;
+
+    if (PyType_Ready(&_cTensorType) < 0)
+        return NULL;
+
+    m = PyModule_Create(&_cBasic);
+    if (m == NULL)
+        return NULL;
+
+    Py_INCREF(&_cTensorType);
+    if (PyModule_AddObject(m, "_cTensor", (PyObject *)&_cTensorType) < 0)
+    {
+        Py_DECREF(&_cTensorType);
+        Py_DECREF(m);
+        return NULL;
+    }
+
+    return m;
+}

@@ -5,6 +5,7 @@
 #ifndef CORE_DTYPE_H
 #define CORE_DTYPE_H
 #include <stddef.h>
+#include <string.h>
 typedef enum {
     FLOAT32 = 0,
     FLOAT64,
@@ -13,5 +14,5 @@ typedef enum {
 } Dtype;
 
 size_t _dtype_size(Dtype t);
-Dtype _format_Dtype(char *);
+Dtype _format_Dtype(const char *);
 #endif
