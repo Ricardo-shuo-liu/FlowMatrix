@@ -25,16 +25,10 @@ Tensor 定义为 struct 结构体其中暴露了以下数据：
 
 定义函数
 ```
-Tensor *_init_tensor_space(int *shape, Dtype dtype, int ndim)
+Tensor *_new_tensor(int *shape, Dtype dtype, int ndim);
 ```
 
 本函数用于分配内存不进行数据存储，只会开辟相关的内存空间
-
-```
-Tensor *_create_tensor(int *shape, Dtype dtype, int ndim,const void *src);
-```
-
-本函数提供创建带数据的tensor端口 调用`_init_tensor_space`开辟空间 外部的数据会直接复制到内存空间(安全措施在python层保护)
 
 ```
 float _getitem(Tensor *,const int *);
@@ -47,8 +41,13 @@ void _setitem(Tensor *,const int *,float);
 本函数定义如何设置指定位置的数据
 
 ```
-void    _destory_tensor(Tensor *t);
+void _destory_tensor(Tensor *t);
 ```
 本函数实现对于tensor的释放
 
+---
+
+Tensor 作为 FlowMatrix 的核心数据结构，是一切操作数的载体
+
+Tensor 为 python 层的API 提供了底层实际的对象数据
 

@@ -8,7 +8,6 @@
 #define CORE_TENSOR_H
 
 #include "flowmatrix/core/dtype.h"
-#include "flowmatrix/core/dtype_ops.h"
 typedef struct Tensor Tensor;
 
 struct Tensor

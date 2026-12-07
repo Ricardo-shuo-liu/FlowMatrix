@@ -9,9 +9,8 @@
 
 #ifndef CORE_DTYPE_OPS_H
 #define CORE_DTYPE_OPS_H
-
-#include "Include/flowmatrix/core/tensor.h"
-#include "Include/flowmatrix/core/dtype.h"
+#include "flowmatrix/core/dtype.h"
+#include "flowmatrix/core/tensor.h"
 typedef struct
 {
     float (*get)(const Tensor *, int);
