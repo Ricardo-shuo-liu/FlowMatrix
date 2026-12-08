@@ -1,3 +1,16 @@
+/**
+ *  Copyright [2026] [shuo liu]
+ *Licensed under the Apache License, Version 2.0 (the "License");
+ *you may not use this file except in compliance with the License.
+ *You may obtain a copy of the License at
+ *[http://www.apache.org/licenses/LICENSE-2.0](http://www.apache.org/licenses/LICENSE-2.0)
+ *Unless required by applicable law or agreed to in writing, software
+ *distributed under the License is distributed on an "AS IS" BASIS,
+ *WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *See the License for the specific language governing permissions and
+ *limitations under the License.
+ */
+
 #include "flowmatrix/core/tensor.h"
 #include "flowmatrix/core/dtype_ops.h"
 #include "flowmatrix/autograd/autograd_meta.h"
@@ -74,18 +87,32 @@ void _destory_tensor(Tensor *tensor)
     free(tensor);
 }
 
-Dtype _choose_dtype(Tensor*tensorA,Tensor*tensorB)
+Dtype _promote_dtype(const Tensor **ts, int n)
 {
-    if(tensorA->dtype==FLOAT64 || tensorB->dtype==FLOAT64)
-        return FLOAT64;
-    if(tensorA->dtype==FLOAT32 || tensorB->dtype==FLOAT32)
-        return FLOAT32;
-    if(tensorA->dtype==INT64 || tensorB->dtype==INT64)
-        return INT64;
-    return INT32;    
-}
+    if (ts == NULL || n <= 0)
+        return INT32;
 
-int _choose_request_grad(Tensor*tensorA,Tensor*tensorB)
-{
-    
+    Dtype res = ts[0]->dtype;
+
+    for (int i = 1; i < n; i++)
+    {
+        Dtype dt = ts[i]->dtype;
+        if (dt == FLOAT64 || res == FLOAT64)
+        {
+            res = FLOAT64;
+        }
+        else if (dt == FLOAT32 || res == FLOAT32)
+        {
+            res = FLOAT32;
+        }
+        else if (dt == INT64 || res == INT64)
+        {
+            res = INT64;
+        }
+        else
+        {
+            res = INT32;
+        }
+    }
+    return res;
 }

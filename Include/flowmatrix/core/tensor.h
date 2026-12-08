@@ -1,4 +1,19 @@
 /**
+ *  Copyright [2026] [shuo liu]
+ *Licensed under the Apache License, Version 2.0 (the "License");
+ *you may not use this file except in compliance with the License.
+ *You may obtain a copy of the License at
+ *[http://www.apache.org/licenses/LICENSE-2.0](http://www.apache.org/licenses/LICENSE-2.0)
+ *Unless required by applicable law or agreed to in writing, software
+ *distributed under the License is distributed on an "AS IS" BASIS,
+ *WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *See the License for the specific language governing permissions and
+ *limitations under the License.
+ */
+
+ 
+
+/**
  * Core tensor structure: forward data only.
  * Gradient metadata lives in autograd/autograd_meta.h and is reached
  * through the opaque autograd_meta pointer.
@@ -24,6 +39,5 @@ Tensor *_new_tensor(int *shape, Dtype dtype, int ndim);
 float _getitem(Tensor *,const int *);
 void _setitem(Tensor *,const int *,float);
 void _destory_tensor(Tensor *t);
-Dtype _choose_dtype(Tensor*,Tensor*);
-int _choose_request_grad(Tensor*,Tensor*);
+Dtype _promote_dtype(const Tensor **, int );
 #endif
