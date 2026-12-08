@@ -2,5 +2,6 @@
     "testMate.cpp.test.executables": "/home/ricaedo/FlowMatrix/build/*/*",
     "testMate.cpp.test.workingDirectory": "${absDirpath}",
     "python-envs.defaultEnvManager": "ms-python.python:conda",
-    "python-envs.defaultPackageManager": "ms-python.python:conda"
+    "python-envs.defaultPackageManager": "ms-python.python:conda",
+    "cmake.sourceDirectory": "/home/ricaedo/FlowMatrix/tests"
 }

@@ -1,0 +1,14 @@
+cmake_minimum_required(VERSION 3.16)
+project(flowmatrix C CXX)
+
+file(
+    GLOB LIB_SOURCES
+    src/core/*.c
+    src/autograd/*.c
+    src/autograd/ops/*.c
+)
+
+add_library(flowmatrix_lib STATIC ${LIB_SOURCES})
+target_include_directories(flowmatrix_lib PUBLIC Include)
+
+add_subdirectory(tests)
