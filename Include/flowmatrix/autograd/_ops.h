@@ -13,12 +13,19 @@
 
 
 
-#ifndef AUTOGRAD_OPS_MUL_H
-#define AUTOGRAD_OPS_MUL_H
+#ifndef AUTOGRAD_OPS_H
+#define AUTOGRAD_OPS_H
 #include "flowmatrix/core/tensor.h"
 
 
+Tensor *_add(const Tensor *, 
+            const Tensor *);
+
 Tensor *_mul(const Tensor *, 
             const Tensor *);
+
+Tensor *_manual(const Tensor *,
+                const Tensor*);
+
 
 #endif

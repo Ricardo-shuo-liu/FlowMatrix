@@ -6,7 +6,7 @@ extern "C" {
 
 TEST(TensorTest, CreateFloat32) {
     int shape[] = {2, 2};
-    Tensor* t = _new_tensor(shape, FLOAT32, 2);
+    Tensor* t = _new_tensor(shape, FLOAT32, 2,0);
     ASSERT_NE(t, nullptr);
     EXPECT_EQ(t->ndim, 2);
     EXPECT_EQ(t->nums, 4);
@@ -16,7 +16,7 @@ TEST(TensorTest, CreateFloat32) {
 
 TEST(TensorTest, GetSetItem) {
     int shape[] = {3};
-    Tensor* t = _new_tensor(shape, FLOAT32, 1);
+    Tensor* t = _new_tensor(shape, FLOAT32, 1,0);
     ASSERT_NE(t, nullptr);
 
     int coord0[] = {0};
@@ -31,9 +31,9 @@ TEST(TensorTest, GetSetItem) {
 
 TEST(TensorTest, PromoteDtype) {
     int shape[] = {1};
-    Tensor* ti32 = _new_tensor(shape, INT32, 1);
-    Tensor* tf32 = _new_tensor(shape, FLOAT32, 1);
-    Tensor* tf64 = _new_tensor(shape, FLOAT64, 1);
+    Tensor* ti32 = _new_tensor(shape, INT32, 1,0);
+    Tensor* tf32 = _new_tensor(shape, FLOAT32, 1,0);
+    Tensor* tf64 = _new_tensor(shape, FLOAT64, 1,0);
 
     const Tensor* ts1[] = {ti32, tf32};
     EXPECT_EQ(_promote_dtype(ts1, 2), FLOAT32);

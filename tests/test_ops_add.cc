@@ -1,13 +1,13 @@
 #include <gtest/gtest.h>
 extern "C" {
 #include "flowmatrix/core/tensor.h"
-#include "flowmatrix/autograd/ops/_add.h"
+#include "flowmatrix/autograd/_ops.h"
 }
 
 TEST(AddOpTest, ForwardSameShape) {
     int shape[] = {2, 2};
-    Tensor* a = _new_tensor(shape, FLOAT32, 2);
-    Tensor* b = _new_tensor(shape, FLOAT32, 2);
+    Tensor* a = _new_tensor(shape, FLOAT32, 2,0);
+    Tensor* b = _new_tensor(shape, FLOAT32, 2,0);
     ASSERT_NE(a, nullptr);
     ASSERT_NE(b, nullptr);
 
@@ -37,8 +37,8 @@ TEST(AddOpTest, ForwardSameShape) {
 TEST(AddOpTest, ShapeMismatchReturnsNull) {
     int s1[] = {2};
     int s2[] = {3};
-    Tensor* a = _new_tensor(s1, FLOAT32, 1);
-    Tensor* b = _new_tensor(s2, FLOAT32, 1);
+    Tensor* a = _new_tensor(s1, FLOAT32, 1,0);
+    Tensor* b = _new_tensor(s2, FLOAT32, 1,0);
     Tensor* out = _add(a, b);
     EXPECT_EQ(out, nullptr);
     _destory_tensor(a);

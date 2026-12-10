@@ -57,7 +57,7 @@ void _add_apply(BaseNode *self,
 }
 
 
-static void _mul_apply(BaseNode *self,
+void _mul_apply(BaseNode *self,
                        const float *grad_outputs,
                        int nums,
                        float **grad_inputs)

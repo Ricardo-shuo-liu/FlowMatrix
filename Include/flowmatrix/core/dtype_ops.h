@@ -28,8 +28,8 @@
 #include "flowmatrix/core/tensor.h"
 typedef struct
 {
-    float (*get)(const Tensor *, int);
-    void  (*set)(Tensor *, int, float);
+    float (*get)(const Tensor *, long);
+    void  (*set)(Tensor *, long, float);
     int size;
 } DtypeOps;
 

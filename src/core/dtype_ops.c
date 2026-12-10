@@ -14,35 +14,43 @@
 #include "flowmatrix/core/dtype_ops.h"
 #include<stdint.h>
 
-static float f32_get(const Tensor *t, int i) {
+static float f32_get(const Tensor *t, long i)
+{
     return ((float *)t->data)[i];
 }
 
-static void f32_set(Tensor *t, int i, float v) {
+static void f32_set(Tensor *t, long i, float v)
+{
     ((float *)t->data)[i] = v;
 }
 
-static float f64_get(const Tensor *t, int i) {
+static float f64_get(const Tensor *t, long i) 
+{
     return (float)((double *)t->data)[i];
 }
 
-static void f64_set(Tensor *t, int i, float v) {
+static void f64_set(Tensor *t, long i, float v) 
+{
     ((double *)t->data)[i] = v;
 }
 
-static float i32_get(const Tensor *t, int i) {
+static float i32_get(const Tensor *t, long i) 
+{
     return (float)((int32_t *)t->data)[i];
 }
 
-static void i32_set(Tensor *t, int i, float v) {
+static void i32_set(Tensor *t, long i, float v) 
+{
     ((int32_t *)t->data)[i] = (int32_t)v;
 }
 
-static float i64_get(const Tensor *t, int i) {
+static float i64_get(const Tensor *t, long i) 
+{
     return (float)((int64_t *)t->data)[i];
 }
 
-static void i64_set(Tensor *t, int i, float v) {
+static void i64_set(Tensor *t, long i, float v) 
+{
     ((int64_t *)t->data)[i] = (int64_t)v;
 }
 
