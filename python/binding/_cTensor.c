@@ -1,4 +1,19 @@
 /**
+ *  Copyright [2026] [shuo liu]
+ *Licensed under the Apache License, Version 2.0 (the "License");
+ *you may not use this file except in compliance with the License.
+ *You may obtain a copy of the License at
+ *[http://www.apache.org/licenses/LICENSE-2.0](http://www.apache.org/licenses/LICENSE-2.0)
+ *Unless required by applicable law or agreed to in writing, software
+ *distributed under the License is distributed on an "AS IS" BASIS,
+ *WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *See the License for the specific language governing permissions and
+ *limitations under the License.
+ */
+
+
+
+/**
  * 
  * The `_cTensor` base class defined in this file is used for binding 
  * to the Python layer.
@@ -118,7 +133,7 @@ static PyObject* _new_cTensor(PyTypeObject *type,PyObject *args,
         Py_DECREF(self);
         return NULL;
     }
-    self->t = _new_tensor(shape, _dtype, ndim);
+    self->t = _new_tensor(shape, _dtype, ndim,0);
     if (self->t == NULL) 
     {
         PyErr_SetString(PyExc_MemoryError, "failed to allocate tensor");
@@ -170,11 +185,10 @@ static int recursive_store(Tensor *t, PyObject *data,
                      dim, t->shape[dim], n);
         return -1;
     }
+    long stride = t->strides[dim];
 
-    long stride = 1;
-    for (int d = dim + 1; d < t->ndim; d++) stride *= t->shape[d];
-
-    for (Py_ssize_t i = 0; i < n; i++) {
+    for (Py_ssize_t i = 0; i < n; i++) 
+    {
         PyObject *item = PySequence_GetItem(data, i);
         if (item == NULL) return -1;
 
@@ -204,7 +218,7 @@ static int _init_cTensor(PyObject *self, PyObject *args, PyObject *kwds)
     if (recursive_store(cself->t, data, 0, 0) < 0) {
         return -1;
     }
-
+    cself->t->offset = 0;
     return 0;
 }
 

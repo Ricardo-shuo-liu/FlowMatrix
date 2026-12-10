@@ -29,5 +29,6 @@ void _add_apply(BaseNode *self,const float *grad_outputs, int nums,
 
 void _mul_apply(BaseNode *self,const float *grad_outputs, int nums,
                     float **grad_inputs);
-
+void _manual_apply(BaseNode *self,const float *grad_outputs, int nums,
+                    float **grad_inputs);
 #endif

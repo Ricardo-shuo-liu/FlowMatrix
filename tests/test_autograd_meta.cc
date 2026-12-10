@@ -8,7 +8,7 @@ extern "C" {
 
 TEST(AutogradMetaTest, AnyRequiresGradFalse) {
     int shape[] = {2};
-    Tensor* t = _new_tensor(shape, FLOAT32, 1);
+    Tensor* t = _new_tensor(shape, FLOAT32, 1,0);
     const Tensor* arr[] = {t};
     EXPECT_EQ(_any_requires_grad(arr, 1), 0);
     _destory_tensor(t);
@@ -16,7 +16,7 @@ TEST(AutogradMetaTest, AnyRequiresGradFalse) {
 
 TEST(AutogradMetaTest, CreateAccumulateGrad) {
     int shape[] = {2};
-    Tensor* t = _new_tensor(shape, FLOAT32, 1);
+    Tensor* t = _new_tensor(shape, FLOAT32, 1,0);
     AccumulateGrad* acc = _create_accumulate(_accum_apply, t);
     ASSERT_NE(acc, nullptr);
     EXPECT_EQ(acc->target, t);

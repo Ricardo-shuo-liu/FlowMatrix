@@ -4,7 +4,7 @@
 
 extern "C" {
 #include "flowmatrix/core/tensor.h"
-#include "flowmatrix/autograd/ops/_mul.h"
+#include "flowmatrix/autograd/_ops.h"
 #include "flowmatrix/core/dtype_ops.h"
 }
 
@@ -12,7 +12,7 @@ extern "C" {
 static Tensor* make_f32_tensor(const float* data, int len)
 {
     int shape[] = {len};
-    Tensor* t = _new_tensor(shape, FLOAT32, 1);
+    Tensor* t = _new_tensor(shape, FLOAT32, 1,0);
     if (!t) return nullptr;
     for (int i = 0; i < len; i++)
     {

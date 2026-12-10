@@ -13,6 +13,7 @@ add_executable(
   test_autograd_meta.cc
   test_ops_add.cc
   test_ops_mul.cc
+  test_tensor_view.cc
   test_main.cc
 )
 
@@ -23,3 +24,5 @@ target_link_libraries(
   flowmatrix_lib
 )
 target_include_directories(core_test PRIVATE ${PROJECT_SOURCE_DIR}/Include)
+include(GoogleTest)
+gtest_discover_tests(core_test)

@@ -31,12 +31,33 @@ struct Tensor
     void   *data;
     int    *shape;
     Dtype   dtype;
+    int *strides;
+    long offset;
+    int *refcount;
+    int is_view;
     int     ndim;
-    int     nums;
+    long     nums;
     void *autograd_meta;
+   
 };
-Tensor *_new_tensor(int *shape, Dtype dtype, int ndim);
+
+typedef enum {
+    IDX_INT,
+    IDX_SLICE
+} IndexKind;
+
+typedef struct {
+    IndexKind kind;
+    int ival;
+    int start;
+    int stop;
+    int step;
+} DimIndex;
+
+
+Tensor *_new_tensor(int *shape,Dtype dtype, int ndim,int is_view);
 float _getitem(Tensor *,const int *);
+Tensor* _getView(Tensor *t, const DimIndex *indices, int n_indices);
 void _setitem(Tensor *,const int *,float);
 void _destory_tensor(Tensor *t);
 Dtype _promote_dtype(const Tensor **, int );
