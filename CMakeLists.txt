@@ -7,6 +7,7 @@ file(
     src/core/*.c
     src/autograd/*.c
     src/autograd/ops/*.c
+    src/phi/*.c
 )
 
 add_library(flowmatrix_lib STATIC ${LIB_SOURCES})

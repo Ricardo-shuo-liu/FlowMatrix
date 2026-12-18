@@ -11,7 +11,11 @@
  *limitations under the License.
  */
 
-
+/**
+ * 
+ * This file defines the basic binary operations.
+ * 
+ */
 
 #ifndef AUTOGRAD_OPS_H
 #define AUTOGRAD_OPS_H
