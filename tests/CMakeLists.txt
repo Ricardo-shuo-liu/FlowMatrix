@@ -14,6 +14,7 @@ add_executable(
   test_ops_add.cc
   test_ops_mul.cc
   test_tensor_view.cc
+  test_infermeta.cc
   test_main.cc
 )
 
