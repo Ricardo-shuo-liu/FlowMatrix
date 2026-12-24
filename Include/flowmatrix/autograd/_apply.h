@@ -24,8 +24,7 @@ void _accum_apply(BaseNode *self,const float *grad_outputs, int nums,
                     float **grad_inputs);
 
 
-void _add_apply(BaseNode *self,const float *grad_outputs, int nums,
-                    float **grad_inputs);
+
 
 void _mul_apply(BaseNode *self,const float *grad_outputs, int nums,
                     float **grad_inputs);

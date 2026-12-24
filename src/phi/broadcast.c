@@ -13,7 +13,7 @@
 
  
 #include "flowmatrix/phi/broadcast.h"
-
+#include "flowmatrix/autograd/function.h"
 
 long _phi_broadcast_map_single(const BroadcastPlan *plan,
                              const Tensor *src,
@@ -27,7 +27,12 @@ long _phi_broadcast_map_single(const BroadcastPlan *plan,
 
         if (m != -1)
         {
-            idx += out_coord[d] * src->strides[m];
+            int coord = out_coord[d];
+
+            if (src->shape[m] == 1)
+                coord = 0;
+
+            idx += (long)coord * src->strides[m];
         }
     }
 
@@ -67,3 +72,47 @@ int phi_coord_next(const BroadcastPlan *plan,
 
     return 0;
 }
+
+void _getBrView(const BroadcastPlan *plan,void *view,int is_a)
+{
+    if(!plan || !view) return;
+    ViewPlan *viewplan = (ViewPlan *)view;
+
+    viewplan->outNdim = plan->outNdim;
+    viewplan->outShape = (int *)malloc(sizeof(int) * viewplan->outNdim);
+    if(!viewplan->outShape) return;
+    
+    memcpy(
+        viewplan->outShape,
+        plan->outShape,
+        sizeof(int) * plan->outNdim
+    );
+    viewplan->_ReduceLen = is_a ? plan->_aReduceLen:plan->_bReduceLen;
+    if (viewplan->_ReduceLen == 0)
+        return;
+    
+    viewplan->_Reduce = (int*)malloc(sizeof(int) * viewplan->_ReduceLen);
+    if(!viewplan->_Reduce)
+    {
+        free(viewplan->outShape);
+        return;
+    }
+    if(is_a)
+    {
+        memcpy(
+            viewplan->_Reduce,
+            plan->_aReduce,
+            sizeof(int) * plan->_aReduceLen
+        );
+    }
+    else
+    {
+          memcpy(
+            viewplan->_Reduce,
+            plan->_bReduce,
+            sizeof(int) * plan->_bReduceLen
+        );
+    }
+    
+}
+

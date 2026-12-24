@@ -32,4 +32,6 @@ long _phi_broadcast_map_single(const BroadcastPlan *plan,
 int phi_coord_next(const BroadcastPlan *plan, int **coord);
 
 
+void _getBrView(const BroadcastPlan *plan,void *view,int is_a);
+
 #endif
