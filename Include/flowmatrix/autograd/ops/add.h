@@ -11,25 +11,14 @@
  *limitations under the License.
  */
 
-/**
- * 
- * This file defines the basic binary operations.
- * 
- */
 
-#ifndef AUTOGRAD_OPS_H
-#define AUTOGRAD_OPS_H
-#include "flowmatrix/core/tensor.h"
+#ifndef AUTOGRAD_OPS_ADD_H
+#define AUTOGRAD_OPS_ADD_H
 
+#include "flowmatrix/autograd/autograd_meta.h"
 
 Tensor *_add(const Tensor *, 
             const Tensor *);
-
-Tensor *_mul(const Tensor *, 
-            const Tensor *);
-
-Tensor *_manual(const Tensor *,
-                const Tensor*);
 
 
 #endif

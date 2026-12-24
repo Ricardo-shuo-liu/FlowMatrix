@@ -84,13 +84,33 @@ Edge *_create_edge(BaseNode *grad_node, int output_nr)
 
     edge->output_nr = output_nr;
     edge->grad_node = grad_node;
+    edge->viewplan = NULL;
     return edge;
 }
+ViewPlan *_create_ViewPlan()
+{
+    ViewPlan *plan = (ViewPlan*)malloc(sizeof(ViewPlan));
+    if(plan==NULL) return NULL;
+    plan->outShape = NULL;
+    plan->_Reduce = NULL;
+    plan->outNdim = 0;
+    plan->_ReduceLen = 0;
 
+    return plan;
+}
+
+void _destory_ViewPlan(ViewPlan *plan)
+{
+    if(plan==NULL) return;
+    free(plan->outShape);
+    free(plan->_Reduce);
+    free(plan);
+}
 
 void _destory_edge(Edge *e)
 {
     if(e==NULL) return;
+    _destory_ViewPlan(e->viewplan);
     free(e);
 }
 
@@ -104,4 +124,90 @@ void _destroy_AutogradMeta(void *meta)
     }
     free(m->grad);                         
     free(m);                               
+}
+
+
+int phi_reduce_grad(const ViewPlan *view,
+                    const float *grad_out,
+                    int out_num,
+                    float *grad_in)
+{
+    if (!view ||!grad_out ||!grad_in ||out_num <= 0)
+    {
+        return -1;
+    }
+
+    int out_ndim = view->outNdim;
+    const int *out_shape = view->outShape;
+
+    int *out_strides = (int *)malloc(sizeof(int) * out_ndim);
+
+    if (!out_strides)
+        return -1;
+
+    out_strides[out_ndim - 1] = 1;
+
+    for (int d = out_ndim - 2;d >= 0;d--)
+    {
+        out_strides[d] =out_strides[d + 1] *out_shape[d + 1];
+    }
+
+    int *out_coord = (int *)calloc(out_ndim, sizeof(int));
+
+    if (!out_coord)
+    {
+        free(out_strides);
+        return -1;
+    }
+
+    for (int linear = 0;linear < out_num;linear++)
+    {
+        int rem = linear;
+
+        for (int d = 0;d < out_ndim;d++)
+        {
+            out_coord[d] = rem / out_strides[d];
+
+            rem %= out_strides[d];
+        }
+
+
+        for (int r = 0;r < view->_ReduceLen;r++)
+        {
+            int d = view->_Reduce[r];
+            out_coord[d] = 0;
+        }
+
+        long in_index = 0;
+
+        long stride = 1;
+
+        for (int d = out_ndim - 1;d >= 0;d--)
+        {
+            int is_reduce = 0;
+
+            for (int r = 0;r < view->_ReduceLen;r++)
+            {
+                if (view->_Reduce[r] == d)
+                {
+                    is_reduce = 1;
+                    break;
+                }
+            }
+
+            if (is_reduce)
+                continue;
+
+            in_index += (long)out_coord[d] * stride;
+
+            stride *= out_shape[d];
+        }
+
+        grad_in[in_index] += grad_out[linear];
+    }
+
+    free(out_coord);
+    free(out_strides);
+
+    return 0;
 }

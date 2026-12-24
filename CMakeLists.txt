@@ -7,6 +7,7 @@ file(
     src/core/*.c
     src/autograd/*.c
     src/autograd/ops/*.c
+    src/autograd/backward/*.c
     src/phi/*.c
 )
 

@@ -24,6 +24,15 @@
 
 typedef struct BaseNode BaseNode;
 
+typedef struct 
+{
+    int outNdim;
+    int *outShape;
+
+    int *_Reduce;
+    int _ReduceLen; 
+}ViewPlan;
+
 struct BaseNode
 {
     void (*_apply)(BaseNode *self,
@@ -37,6 +46,7 @@ typedef struct
 {
     BaseNode *grad_node;   
     int output_nr;
+    ViewPlan *viewplan;
 } Edge;
 
 typedef struct
@@ -71,5 +81,9 @@ void _destory_node(BaseNode *node);
 void _destory_AutoGradMeta(AutogradMeta*);
 Edge *_create_edge(BaseNode *grad_node, int output_nr);
 void  _destory_edge(Edge *e);
+ViewPlan *_create_ViewPlan();
+void _destory_ViewPlan(ViewPlan *plan);
 
+int phi_reduce_grad(const ViewPlan *view,const float *grad_out,
+                    int out_num,float *grad_in);
 #endif
